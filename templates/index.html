@@ -1,0 +1,338 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>FitTrack - Fitness Dashboard</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <aside class="sidebar">
+        <h1>FitTrack</h1>
+        <p>Fitness Management System</p>
+
+        <nav>
+            <a href="#dashboard" class="active">Dashboard</a>
+            <a href="#workouts">Workouts</a>
+            <a href="#nutrition">Nutrition</a>
+            <a href="#progress">Body Progress</a>
+            <a href="#exercises">Exercises</a>
+        </nav>
+    </aside>
+
+    <main class="main-content" id="dashboard">
+
+        <header class="header">
+            <h1>Fitness Dashboard</h1>
+            <p>Track your workouts, nutrition and body progress.</p>
+        </header>
+
+        <section class="stats-grid">
+
+            <div class="stat-card">
+                <h3>Total Workouts</h3>
+                <h2 id="total-workouts">--</h2>
+            </div>
+
+            <div class="stat-card">
+                <h3>Calories Burned</h3>
+                <h2 id="calories-burned">--</h2>
+            </div>
+
+            <div class="stat-card">
+                <h3>Current Weight</h3>
+                <h2 id="current-weight">--</h2>
+            </div>
+
+            <div class="stat-card">
+                <h3>Training Time</h3>
+                <h2 id="training-time">--</h2>
+            </div>
+
+        </section>
+
+        <section class="panel" id="progress">
+            <h2>Body Weight Progress</h2>
+            <canvas id="weightChart"></canvas>
+<div class="panel-header"><h2>Body Progress History</h2><button type="button" class="add-btn" id="add-progress-btn">+ Add Progress</button></div>
+<div style="overflow-x:auto"><table><thead><tr><th>Date</th><th>Weight (kg)</th><th>Body Fat (%)</th><th>Chest (cm)</th><th>Waist (cm)</th><th>Arms (cm)</th><th>Notes</th><th>Actions</th></tr></thead><tbody id="progress-table"></tbody></table></div>
+        </section>
+
+        <section class="panel" id="workouts">
+        
+            <div class="section-header">
+                <h2>Recent Workouts</h2>
+                <button type="button" class="add-btn" id="add-workout-btn">
+                + Add Workout
+                </button>
+            </div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Workout</th>
+                        <th>Date</th>
+                        <th>Duration</th>
+                        <th>Calories</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody id="workout-table">
+                </tbody>
+            </table>
+        </section>
+
+        <section class="panel" id="nutrition">
+            <div class="panel-header">
+            <h2>Nutrition Summary</h2>
+
+            <button class="add-btn" id="add-food-btn">
+                + Add Food
+            </button>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3>Calories</h3>
+                    <h2 id="nutrition-calories">--</h2>
+                </div>
+
+                <div class="stat-card">
+                    <h3>Protein</h3>
+                    <h2 id="total-protein">--</h2>
+                </div>
+
+                <div class="stat-card">
+                    <h3>Carbohydrates</h3>
+                    <h2 id="total-carbs">--</h2>
+                </div>
+
+                <div class="stat-card">
+                    <h3>Fat</h3>
+                    <h2 id="total-fat">--</h2>
+                </div>
+            </div>
+        </section>
+
+<!-- Food History Section -->
+<section class="panel" id="food-history">
+
+    <div class="panel-header">
+        <h2>Food History</h2>
+    </div>
+
+    <div style="overflow-x: auto;">
+        <table>
+            <thead>
+                <tr>
+                    <th>Food Name</th>
+                    <th>Date</th>
+                    <th>Meal Type</th>
+                    <th>Quantity (g)</th>
+                    <th>Calories</th>
+                    <th>Protein (g)</th>
+                    <th>Carbs (g)</th>
+                    <th>Fat (g)</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody id="food-history-table">
+            </tbody>
+
+        </table>
+    </div>
+
+</section>
+
+        <section class="panel" id="exercises">
+            <h2>Exercise Library</h2>
+            <div id="exercise-list"></div>
+        </section>
+
+        <footer>
+            <p>FitTrack | Fitness Management System</p>
+        </footer>
+
+    </main>
+<!-- Add Workout Modal -->
+
+<dialog id="workout-modal" class="modal">
+
+    <div class="modal-content">
+
+        <h2 id="workout-modal-title">Add New Workout</h2>
+
+        <form id="workout-form">
+
+            <input type="hidden" id="workout-id">
+
+            <label>Workout Name</label>
+            <input type="text" id="workout-name"
+                   placeholder="Enter workout name" required>
+
+            <label>Workout Date</label>
+            <input type="date" id="workout-date" required>
+
+            <label>Duration (Minutes)</label>
+            <input type="number" id="workout-duration"
+                   min="1" required>
+
+            <label>Calories Burned</label>
+            <input type="number" id="workout-calories"
+                   min="0" required>
+
+            <label>Notes</label>
+            <textarea id="workout-notes"
+                      placeholder="Enter workout notes"></textarea>
+
+            <div class="modal-actions">
+
+                <button type="button" id="cancel-workout">
+                    Cancel
+                </button>
+
+                <button type="submit" class="add-btn">
+                    Save Workout
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</dialog>
+
+
+<!-- Add Food Modal -->
+<dialog id="food-modal" class="modal">
+
+    <div class="modal-content">
+
+        <h2 id="food-modal-title">Add New Food</h2>
+
+        <form id="food-form">
+
+            <input type="hidden" id="food-id">
+
+            <label>Food Name</label>
+            <input type="text" id="food-name"
+                placeholder="Enter food name" required>
+            <label>Serving Size (g)</label>
+            <input type="number" id="food-serving"
+                min="0.01" step="0.01" value="100" required>
+
+            <label>Quantity Consumed (g)</label>
+            <input type="number" id="food-quantity"
+                min="0.01" step="0.01" value="100" required>
+
+            <label>Category</label>
+            <input type="text" id="food-category"
+                placeholder="Enter food category" required>
+
+            <label>Meal Type</label>
+            <select id="food-meal-type" required>
+                <option value="Breakfast">Breakfast</option>
+                <option value="Lunch">Lunch</option>
+                <option value="Dinner">Dinner</option>
+                 <option value="Snack">Snack</option>
+            </select>
+            <label>Date</label>
+            <input type="date" id="food-date" required>
+
+            <label>Calories (kcal)</label>
+            <input type="number" id="food-calories"
+                min="0" step="0.01" required>
+
+            <label>Protein (g)</label>
+            <input type="number" id="food-protein"
+                min="0" step="0.01" required>
+
+            <label>Carbohydrates (g)</label>
+            <input type="number" id="food-carbs"
+                min="0" step="0.01" required>
+
+            <label>Fat (g)</label>
+            <input type="number" id="food-fat"
+                min="0" step="0.01" required>
+
+            <div class="modal-actions">
+
+                <button type="button" id="cancel-food">
+                    Cancel
+                </button>
+
+                <button type="submit" class="add-btn">
+                    Save Food
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</dialog>
+<!-- Edit Food Modal -->
+<dialog id="edit-food-modal" class="modal">
+
+    <div class="modal-content">
+
+        <h2>Edit Food</h2>
+
+        <form id="edit-food-form">
+
+            <input type="hidden" id="edit-log-id">
+
+            <input type="hidden" id="edit-food-id">
+
+            <label>Food Name</label>
+            <input type="text" id="edit-food-name" readonly>
+
+            <label>Quantity Consumed (g)</label>
+            <input type="number" id="edit-food-quantity"
+                   min="0.01" step="0.01" required>
+
+            <label>Meal Type</label>
+            <select id="edit-food-meal-type" required>
+                <option value="Breakfast">Breakfast</option>
+                <option value="Lunch">Lunch</option>
+                <option value="Dinner">Dinner</option>
+                <option value="Snack">Snack</option>
+            </select>
+
+            <label>Date</label>
+            <input type="date" id="edit-food-date" required>
+
+            <div class="modal-actions">
+
+                <button type="button" id="cancel-edit-food">
+                    Cancel
+                </button>
+
+                <button type="submit" class="add-btn">
+                    Update Food
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</dialog>
+
+    <dialog id="progress-modal" class="modal"><div class="modal-content"><h2 id="progress-title">Add Body Progress</h2><form id="progress-form"><input type="hidden" id="progress-id"><label for="progress-record_date">Date</label><input id="progress-record_date" type="date" required><label for="progress-weight_kg">Weight (kg)</label><input id="progress-weight_kg" type="number" min="0.01" step="0.01" required><label for="progress-body_fat_percentage">Body Fat (%)</label><input id="progress-body_fat_percentage" type="number" min="0" max="100" step="0.01"><label for="progress-chest_cm">Chest (cm)</label><input id="progress-chest_cm" type="number" min="0" step="0.01"><label for="progress-waist_cm">Waist (cm)</label><input id="progress-waist_cm" type="number" min="0" step="0.01"><label for="progress-arms_cm">Arms (cm)</label><input id="progress-arms_cm" type="number" min="0" step="0.01"><label for="progress-notes">Notes</label><textarea id="progress-notes"></textarea><div class="modal-actions"><button type="button" id="cancel-progress">Cancel</button><button type="submit" class="add-btn">Save Progress</button></div></form></div></dialog>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+</body>
+</html>

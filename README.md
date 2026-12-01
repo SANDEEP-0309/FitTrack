@@ -34,6 +34,7 @@ FitTrack demonstrates the practical implementation of a relational database-driv
 - Body weight and measurement tracking
 - Fitness progress visualization
 - CRUD operations
+- 22 REST API endpoints
 - MySQL relational database integration
 
 ## Technologies Used
@@ -58,7 +59,7 @@ FitTrack follows a three-tier application architecture.
 ```text
 +--------------------------------------+
 |          Presentation Layer          |
-|       HTML, CSS, JavaScript          |
+|        HTML, CSS, JavaScript         |
 +--------------------------------------+
                    |
                    | HTTP Requests / Responses
@@ -73,7 +74,7 @@ FitTrack follows a three-tier application architecture.
                    |
 +--------------------------------------+
 |              Data Layer              |
-|        MySQL Relational Database     |
+|       MySQL Relational Database      |
 +--------------------------------------+
 ```
 
@@ -104,6 +105,7 @@ The FitTrack relational database consists of:
 - 56 columns
 - 7 primary keys
 - 6 foreign key relationships
+- 1 unique email constraint
 
 ### Database Tables
 
@@ -152,8 +154,8 @@ Primary keys uniquely identify records, while foreign
 keys establish relationships between tables and
 maintain referential integrity.
 
-The email column in the users table also uses a
-unique constraint to prevent duplicate email addresses.
+The email column in the users table uses a unique
+constraint to prevent duplicate email addresses.
 
 ## Application Modules
 
@@ -204,8 +206,12 @@ Nutrition information includes:
 - Fats
 - Meal type
 
-Supported meal categories include breakfast,
-lunch, dinner, and snacks.
+Supported meal categories include:
+
+- Breakfast
+- Lunch
+- Dinner
+- Snack
 
 ### 5. Body Progress Tracking
 
@@ -236,17 +242,130 @@ The Flask backend processes application requests
 and communicates with MySQL to perform the
 corresponding database operations.
 
+### CRUD Coverage
+
+| Module | Create | Read | Update | Delete |
+|---|---|---|---|---|
+| Workouts | Yes | Yes | Yes | Yes |
+| Workout Details | Yes | Yes | Yes | Yes |
+| Foods | Yes | Yes | Yes | Yes |
+| Food Logs | Yes | Yes | Yes | Yes |
+| Body Progress | Yes | Yes | Yes | Yes |
+| Exercise Library | No | Yes | No | No |
+
+The exercise library provides read-only API access.
+
+Food log retrieval is provided through the
+food-history endpoint.
+
 ## Backend API Integration
 
-The Flask backend provides REST API functionality
-for communication between the frontend and the
-relational database.
+FitTrack uses Flask REST APIs to communicate between
+the frontend and MySQL relational database.
 
-The application uses HTTP requests to perform
-data retrieval and modification operations.
+The application contains 22 registered REST API
+endpoints supporting data creation, retrieval,
+modification, and deletion.
 
-The backend implementation is available in `app.py`,
-while database connection logic is maintained in `db.py`.
+### API Summary
+
+| HTTP Method | Number of APIs | Purpose |
+|---|---|---|
+| GET | 7 | Retrieve records |
+| POST | 5 | Create records |
+| PUT | 5 | Update records |
+| DELETE | 5 | Delete records |
+| Total | 22 | REST API endpoints |
+
+### 1. Workout APIs
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/workouts/<user_id>` | Retrieve user workouts |
+| POST | `/api/workouts` | Create a workout |
+| PUT | `/api/workouts/<workout_id>` | Update a workout |
+| DELETE | `/api/workouts/<workout_id>` | Delete a workout |
+
+### 2. Workout Detail APIs
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/workout-details/<workout_id>` | Retrieve workout exercises |
+| POST | `/api/workout-details` | Add exercise details |
+| PUT | `/api/workout-details/<detail_id>` | Update exercise details |
+| DELETE | `/api/workout-details/<detail_id>` | Delete exercise details |
+
+### 3. Exercise Library API
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/exercises` | Retrieve exercise library |
+
+### 4. Food Management APIs
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/foods` | Retrieve food records |
+| POST | `/api/foods` | Add a food item |
+| PUT | `/api/foods/<food_id>` | Update food information |
+| DELETE | `/api/foods/<food_id>` | Delete a food item |
+
+### 5. Food Log and Nutrition APIs
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/food-history/<user_id>` | Retrieve food consumption history |
+| GET | `/api/nutrition/<user_id>` | Retrieve nutrition information |
+| POST | `/api/food-logs` | Add a food log |
+| PUT | `/api/food-logs/<log_id>` | Update a food log |
+| DELETE | `/api/food-logs/<log_id>` | Delete a food log |
+
+### 6. Body Progress APIs
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/body-progress/<user_id>` | Retrieve body progress records |
+| POST | `/api/body-progress` | Add a body progress record |
+| PUT | `/api/body-progress/<progress_id>` | Update a progress record |
+| DELETE | `/api/body-progress/<progress_id>` | Delete a progress record |
+
+### Application Routes
+
+In addition to the REST API endpoints, Flask provides
+the following application routes:
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/` | Load the application homepage |
+| GET | `/static/<path:filename>` | Serve static application files |
+
+All ID parameters in the REST API routes are integers.
+
+### HTTP Methods and Database Operations
+
+| HTTP Method | CRUD Operation | SQL Command |
+|---|---|---|
+| POST | Create | INSERT |
+| GET | Read | SELECT |
+| PUT | Update | UPDATE |
+| DELETE | Delete | DELETE |
+
+### API Route Verification
+
+All registered Flask routes can be displayed
+using the following terminal command:
+
+```bash
+python -m flask --app app routes
+```
+
+The application contains 24 registered routes,
+including 22 REST API endpoints and two standard
+application routes.
+
+The backend API implementation is available in
+`app.py`, while database connection logic is
+maintained in `db.py`.
 
 ## Project Structure
 
@@ -473,22 +592,51 @@ The screenshots will demonstrate:
 
 ## Application Testing
 
-The application is tested by performing fitness
+Application testing involves performing fitness
 management operations through the user interface
 and verifying the corresponding database records.
 
-Testing activities include:
+### Database Verification
 
-- Database connectivity verification
-- Frontend and backend communication
-- Adding and retrieving fitness records
-- Updating and deleting records
-- Nutrition calculation verification
-- Primary key verification
-- Foreign key relationship verification
+The MySQL database schema was inspected using
+the MySQL command line.
 
-The MySQL command line is used to inspect
-database tables and verify stored information.
+The following database components were verified:
+
+- Seven relational tables
+- 56 database columns
+- Primary keys
+- Six foreign key relationships
+- Column data types
+- Required and optional fields
+
+### API Verification
+
+The Flask route listing command confirmed:
+
+- Seven GET API endpoints
+- Five POST API endpoints
+- Five PUT API endpoints
+- Five DELETE API endpoints
+- Two standard application routes
+
+### Functional Testing Checklist
+
+- Verify database connectivity.
+- Verify frontend and backend communication.
+- Create workout records.
+- Retrieve workout records.
+- Update workout records.
+- Delete workout records.
+- Add food items.
+- Record daily food consumption.
+- Verify calorie and macronutrient calculations.
+- Record body measurements.
+- Update body progress records.
+- Verify dashboard information.
+
+Individual API response testing and final interface
+verification are part of the final testing process.
 
 ## Security and Data Integrity
 
@@ -535,6 +683,11 @@ pip install -r requirements.txt
 - Check the terminal for errors.
 - Open the correct localhost address and port.
 
+### Port Already in Use
+
+Check the Flask terminal output and ensure that
+another application is not using the configured port.
+
 ### Missing Database Tables
 
 Verify that `database.sql` was imported
@@ -542,6 +695,14 @@ successfully.
 
 Back up existing data before re-importing
 the database schema.
+
+### API Route Verification
+
+To verify the registered application routes, run:
+
+```bash
+python -m flask --app app routes
+```
 
 ## Future Enhancements
 
@@ -572,18 +733,22 @@ This project demonstrates practical knowledge of:
 - CRUD operations
 - Git and GitHub version control
 - Software documentation
+- Application testing
 
 ## Conclusion
 
-FitTrack demonstrates the successful integration
-of frontend development, backend APIs, and a
-relational database management system.
+FitTrack demonstrates the integration of frontend
+development, backend APIs, and a relational database
+management system.
 
 The project provides a functional platform for
-managing workouts, tracking nutrition, and
-monitoring fitness progress while demonstrating
-fundamental database management and software
-development concepts.
+managing workouts, tracking nutrition, and monitoring
+fitness progress while demonstrating fundamental
+database management and software development concepts.
+
+The application uses seven relational database tables
+and 22 REST API endpoints to support its fitness
+management functionality.
 
 ## GitHub Repository
 
